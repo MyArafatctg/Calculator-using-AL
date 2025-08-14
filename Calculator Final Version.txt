@@ -1,0 +1,193 @@
+.MODEL SMALL
+.STACK 100H
+
+.DATA
+MAIN_MENU DB 0DH,0AH,"Calculator",0DH,0AH
+          DB "Press 'A' For ADDITION",0DH,0AH
+          DB "Press 'S' For SUBTRACTION",0DH,0AH
+          DB "Press 'M' For MULTIPLICATION",0DH,0AH
+          DB "Press 'D' For DIVISION",0DH,0AH
+          DB "Press 'E' For EXIT",0DH,0AH
+          DB "Press 'R' For RETURN to Main Menu",0DH,0AH
+          DB "*******************************",0DH,0AH
+          DB "*******************************",0DH,0AH
+          DB "Enter Your CHOICE",0DH,0AH,'$'
+
+NUM1 DB ,0DH,0AH, "Enter First Number",0DH,0AH,'$'
+NUM2 DB ,0DH,0AH, "Enter Second Number",0DH,0AH,'$'
+ADD1 DB ,0DH,0AH, "FOR ADDITION",0DH,0AH,'$'
+SUB1 DB ,0DH,0AH, "FOR SUBTRACTION",0DH,0AH,'$'
+MUL1 DB ,0DH,0AH, "FOR MULTIPLICATION",0DH,0AH,'$'
+DIV1 DB ,0DH,0AH, "FOR DIVISION",0DH,0AH,'$'
+EX   DB ,0DH,0AH, "GOOD BYE AND HAVE A NICE TIME :)",0DH,0AH,'$'
+ANS  DB ,0DH,0AH, "ANSWER ",0DH,0AH,'$'
+CONTINUE DB ,0DH,0AH, "DO YOU WANT TO CONTINUE (Y/N)?",0DH,0AH,'$'
+
+OP1 DB ?
+OP2 DB ?
+Operand DB ?
+CON DB ?
+
+.CODE
+
+; ===== PROCEDURES =====
+
+PrintStr PROC
+    MOV AH, 09H
+    INT 21H
+    RET
+PrintStr ENDP
+
+ReadNum PROC
+    MOV AH, 01H
+    INT 21H
+    SUB AL, 30H   ; ASCII to number
+    RET
+ReadNum ENDP
+
+PrintResult PROC
+    ADD AL, 30H   ; number to ASCII
+    MOV AH, 0EH
+    INT 10H
+    RET
+PrintResult ENDP
+
+AskContinue PROC
+    MOV DX, OFFSET CONTINUE
+    CALL PrintStr
+    MOV AH, 01H
+    INT 21H
+    MOV CON, AL
+    CMP AL, 'Y'
+    JE START
+    CMP AL, 'N'
+    JE EXIT
+    RET
+AskContinue ENDP
+
+; ===== MAIN PROGRAM =====
+.STARTUP
+
+START:
+    MOV DX, OFFSET MAIN_MENU
+    CALL PrintStr
+
+    MOV AH,01H
+    INT 21H
+    MOV Operand, AL
+
+    CMP AL,'A'  
+    JE ADD
+    CMP AL,'S'  
+    JE SUB
+    CMP AL,'M'  
+    JE MUL
+    CMP AL,'D'  
+    JE DIV
+    CMP AL,'R'  
+    JE START
+    CMP AL,'E'  
+    JE EXIT
+
+; ===== ADDITION =====
+ADD:
+    MOV DX, OFFSET ADD1
+    CALL PrintStr
+
+    MOV DX, OFFSET NUM1
+    CALL PrintStr
+    CALL ReadNum
+    MOV OP1, AL
+
+    MOV DX, OFFSET NUM2
+    CALL PrintStr
+    CALL ReadNum
+    MOV OP2, AL
+
+    MOV DX, OFFSET ANS
+    CALL PrintStr
+
+    MOV AL, OP1
+    ADD AL, OP2
+    CALL PrintResult
+    CALL AskContinue
+
+; ===== SUBTRACTION =====
+SUB:
+    MOV DX, OFFSET SUB1
+    CALL PrintStr
+
+    MOV DX, OFFSET NUM1
+    CALL PrintStr
+    CALL ReadNum
+    MOV OP1, AL
+
+    MOV DX, OFFSET NUM2
+    CALL PrintStr
+    CALL ReadNum
+    MOV OP2, AL
+
+    MOV DX, OFFSET ANS
+    CALL PrintStr
+
+    MOV AL, OP1
+    SUB AL, OP2
+    CALL PrintResult
+    CALL AskContinue
+
+; ===== MULTIPLICATION =====
+MUL:
+    MOV DX, OFFSET MUL1
+    CALL PrintStr
+
+    MOV DX, OFFSET NUM1
+    CALL PrintStr
+    CALL ReadNum
+    MOV OP1, AL
+
+    MOV DX, OFFSET NUM2
+    CALL PrintStr
+    CALL ReadNum
+    MOV OP2, AL
+
+    MOV DX, OFFSET ANS
+    CALL PrintStr
+
+    MOV AL, OP1
+    MOV BL, OP2
+    MUL BL
+    CALL PrintResult
+    CALL AskContinue
+
+; ===== DIVISION =====
+DIV:
+    MOV DX, OFFSET DIV1
+    CALL PrintStr
+
+    MOV DX, OFFSET NUM1
+    CALL PrintStr
+    CALL ReadNum
+    MOV OP1, AL
+
+    MOV DX, OFFSET NUM2
+    CALL PrintStr
+    CALL ReadNum
+    MOV OP2, AL
+
+    MOV DX, OFFSET ANS
+    CALL PrintStr
+
+    MOV AL, OP1
+    MOV AH, 0
+    MOV BL, OP2
+    DIV BL
+    CALL PrintResult
+    CALL AskContinue
+
+; ===== EXIT =====
+EXIT:
+    MOV DX, OFFSET EX
+    CALL PrintStr
+
+END
+
